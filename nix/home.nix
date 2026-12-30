@@ -3,6 +3,8 @@
 
 let
   cfg = config.services.legion-desktop-input;
+  useInputPlumber = cfg.backend == "inputplumber";
+  target = import ./target.nix pkgs;
   settingsFile = pkgs.writeText "legion-desktop-input.json" (builtins.toJSON cfg.settings);
   command = lib.getExe' cfg.package "legion-desktop-input"
     + lib.optionalString (cfg.settings != { }) " --config ${settingsFile}";
@@ -11,10 +13,21 @@ in
   options.services.legion-desktop-input = {
     enable = lib.mkEnableOption ''
       Legion Go desktop input for Niri. The host must provide udev permissions
-      for the controller's hidraw interface and /dev/uinput
+      for the selected input backend and /dev/uinput
     '';
 
-    package = lib.mkPackageOption self.packages.${pkgs.stdenv.hostPlatform.system} "default" { };
+    backend = lib.mkOption {
+      type = lib.types.enum [ "hidraw" "inputplumber" ];
+      default = "hidraw";
+      description = "Read the XInput HID interface or InputPlumber's virtual Legion Go 2 gamepad.";
+    };
+
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = self.packages.${pkgs.stdenv.hostPlatform.system}.${if useInputPlumber then "inputplumber" else "default"};
+      defaultText = lib.literalExpression "the package for the selected backend";
+      description = "Daemon package built for the selected backend.";
+    };
 
     settings = lib.mkOption {
       type = (pkgs.formats.json { }).type;
@@ -35,7 +48,10 @@ in
         BindsTo = [ "niri.service" ];
       };
 
-      Service = {
+      Service = lib.optionalAttrs useInputPlumber {
+        Environment = [ "LEGION_TARGET=${target}" ];
+        ExecStopPost = "${target} stop";
+      } // {
         ExecStart = command;
         Restart = "on-failure";
         RestartSec = "2s";

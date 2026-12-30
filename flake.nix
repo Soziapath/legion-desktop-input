@@ -21,7 +21,8 @@
         '';
         meta.mainProgram = pname;
       };
-      source = pkgs.rustPlatform.buildRustPackage {
+      mkSource = buildFeatures: pkgs.rustPlatform.buildRustPackage {
+        inherit buildFeatures;
         inherit pname;
         version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
         src = pkgs.lib.fileset.toSource {
@@ -31,12 +32,16 @@
         cargoLock.lockFile = ./Cargo.lock;
         meta.mainProgram = pname;
       };
+      source = mkSource [ ];
+      inputplumber = mkSource [ "inputplumber" ];
       package = if builtins.pathExists ./release.json then binary else source;
       test = pkgs.runCommand "desktop-input-tests" { } ''
         export HOME="$TMPDIR/home"
         mkdir -p "$HOME"
         cd "$HOME"
+        ${pkgs.bash}/bin/bash ${./tests/desktop-target.sh} ${./nix/desktop-target.sh}
         ${source}/bin/${pname} --check
+        ${inputplumber}/bin/${pname} --check
         exe=${package}/bin/${pname}
         $exe --check
         $exe paths | grep -Fx "data=$HOME/.local/share/${pname}"
@@ -54,7 +59,7 @@
       }));
       run = app "Run Legion Desktop Input" "${package}/bin/${pname}";
     in {
-      packages.${system} = { default = package; inherit source; };
+      packages.${system} = { default = package; inherit source inputplumber; };
       checks.${system}.default = test;
       apps.${system} = {
         inherit run;

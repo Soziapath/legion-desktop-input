@@ -1,8 +1,8 @@
 # Legion Desktop Input
 
-Use the Legion Go controller as a mouse, keyboard and window manager in Niri. Steam and Gamescope can stay closed. The daemon reads controller reports through hidraw, creates two uinput devices and sends actions directly to Niri's IPC socket. The physical touchpad and its click stay with libinput on every layer.
+Use the Legion Go controller as a mouse, keyboard and window manager in Niri. Steam and Gamescope can stay closed. The daemon reads controller reports through hidraw or InputPlumber, creates two uinput devices and sends actions directly to Niri's IPC socket. The daemon never grabs the physical touchpad.
 
-**Hardware status** · Experimental. Targets the original Legion Go in XInput mode on x86_64 Linux, USB IDs `17ef:6182` and `17ef:61eb`, interface 02. Y1 and Y2 follow [published controller reports](https://www.reddit.com/r/LegionGo/comments/17u5nz4/). Live hardware and Jovian session testing are still needed.
+**Hardware status** · Experimental. The default hidraw backend targets the original Legion Go in XInput mode on x86_64 Linux, USB IDs `17ef:6182` and `17ef:61eb`, interface 02. Y1 and Y2 follow [published controller reports](https://www.reddit.com/r/LegionGo/comments/17u5nz4/). The optional InputPlumber backend has been tested on a Legion Go 2 with Jovian and Niri. Physical controls and native touchpad behavior still need hands-on verification.
 
 ## Install on NixOS
 
@@ -26,6 +26,37 @@ Rebuild and start a fresh Niri session using `niri.service`. The user service fo
 For Home Manager, keep the host module enabled with `enableUserService = false;` under the same service options. Import `inputs.legion-desktop-input.homeManagerModules.default` in your home configuration and enable the service there.
 
 Use a recent Niri with the 25.11 IPC actions. Make sure Niri exports `NIRI_SOCKET` to the systemd user manager. Keep HHD, InputPlumber and Steam desktop mappings from also remapping this controller in Niri. This daemon never grabs or unbinds a device. Native touchpad support must already work in the host kernel and libinput.
+
+## Legion Go 2 with InputPlumber
+
+Use the following NixOS settings with the flake module above. This backend
+builds from source and leaves the physical controller under InputPlumber.
+It needs read access to the virtual gamepad and write access to uinput.
+The module skips its hidraw rules in this mode.
+
+```nix
+services.legion-desktop-input = {
+  enable = true;
+  backend = "inputplumber";
+  nativeTouchpad = true; # optional, affects all sessions including Gaming Mode
+};
+```
+
+With Home Manager, set the same backend in both modules. Keep
+`nativeTouchpad` and `enableUserService = false;` in NixOS only.
+
+The service finds the Lenovo Legion Go 2 composite device on the system bus.
+It adds an Xbox Elite virtual target for desktop use, preserves existing
+targets and removes its own target when the service stops. Y1 and Y2 map
+to the two left paddles. Use one virtual Elite controller at a time.
+The native touchpad option adjusts the packaged InputPlumber device profile
+so libinput can handle the physical pad directly. It requires the
+`50-legion_go_2.yaml` profile layout used by InputPlumber 0.78.
+
+To inspect an existing virtual target without changing it, run
+`nix run .#inputplumber -- --monitor`. The standalone binary does not
+manage targets on its own. Run `nix develop -c cargo test --locked --features inputplumber`
+to test this backend.
 
 ## Controls
 

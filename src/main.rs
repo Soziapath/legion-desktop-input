@@ -1,3 +1,4 @@
+#[cfg_attr(feature = "inputplumber", path = "inputplumber.rs")]
 mod hid;
 mod mapping;
 mod output;
@@ -183,7 +184,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         None
     };
     while !STOP.load(Ordering::Relaxed) {
-        let mut input = match hid::open() {
+        #[cfg(feature = "inputplumber")]
+        let opened = hid::open(monitor);
+        #[cfg(not(feature = "inputplumber"))]
+        let opened = hid::open();
+        let mut input = match opened {
             Ok(f) => f,
             Err(e) => {
                 if last_error != e.to_string() {
