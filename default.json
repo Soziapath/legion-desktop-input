@@ -1,0 +1,94 @@
+{
+  "deadzone": 0.18,
+  "acceleration": 1.8,
+  "modifiers": {
+    "y1": "window",
+    "y2": "workspace"
+  },
+  "layers": {
+    "desktop": {
+      "buttons": {
+        "rt": { "key": 272 },
+        "lt": { "key": 273 },
+        "r3": { "key": 274 },
+        "a": { "key": 28 },
+        "b": { "key": 1 },
+        "x": { "command": "launcher" },
+        "y": { "action": "ToggleOverview" },
+        "left": { "action": "FocusColumnLeft" },
+        "right": { "action": "FocusColumnRight" },
+        "up": { "action": "FocusWindowUp" },
+        "down": { "action": "FocusWindowDown" },
+        "lb": { "action": "FocusWorkspaceUp" },
+        "rb": { "action": "FocusWorkspaceDown" }
+      },
+      "axes": {
+        "lx": { "relative": 6, "sensitivity": 14 },
+        "ly": { "relative": 8, "sensitivity": -14 },
+        "rx": { "relative": 0, "sensitivity": 1100 },
+        "ry": { "relative": 1, "sensitivity": 1100 }
+      }
+    },
+    "window": {
+      "buttons": {
+        "left": { "action": "MoveColumnLeft" },
+        "right": { "action": "MoveColumnRight" },
+        "up": { "action": "MoveWindowUp" },
+        "down": { "action": "MoveWindowDown" },
+        "a": { "action": { "MaximizeWindowToEdges": { "id": null } } },
+        "b": { "action": { "ToggleWindowFloating": { "id": null } } },
+        "x": { "action": "SwitchPresetColumnWidth" },
+        "y": { "action": "CenterColumn" },
+        "lb": { "action": { "ConsumeOrExpelWindowLeft": { "id": null } } },
+        "rb": { "action": { "ConsumeOrExpelWindowRight": { "id": null } } }
+      },
+      "axes": {
+        "lx": {
+          "negative": { "action": "MoveColumnLeft" },
+          "positive": { "action": "MoveColumnRight" },
+          "repeat_hz": 4
+        },
+        "ly": {
+          "negative": { "action": "MoveWindowUp" },
+          "positive": { "action": "MoveWindowDown" },
+          "repeat_hz": 4
+        },
+        "rx": {
+          "negative": { "action": { "SetWindowWidth": { "change": { "AdjustFixed": -24 } } } },
+          "positive": { "action": { "SetWindowWidth": { "change": { "AdjustFixed": 24 } } } },
+          "repeat_hz": 8
+        },
+        "ry": {
+          "negative": { "action": { "SetWindowHeight": { "change": { "AdjustFixed": -24 } } } },
+          "positive": { "action": { "SetWindowHeight": { "change": { "AdjustFixed": 24 } } } },
+          "repeat_hz": 8
+        }
+      }
+    },
+    "workspace": {
+      "buttons": {
+        "up": { "action": "FocusWorkspaceUp" },
+        "down": { "action": "FocusWorkspaceDown" },
+        "left": { "action": "FocusMonitorLeft" },
+        "right": { "action": "FocusMonitorRight" },
+        "a": { "action": { "FullscreenWindow": { "id": null } } },
+        "b": { "action": { "CloseWindow": { "id": null } } },
+        "x": { "command": "terminal" },
+        "y": { "command": "keyboard" },
+        "lb": { "action": "MoveWorkspaceUp" },
+        "rb": { "action": "MoveWorkspaceDown" },
+        "start": { "command": "gaming" }
+      },
+      "axes": {
+        "lx": {
+          "negative": { "action": "MoveWindowToMonitorLeft" },
+          "positive": { "action": "MoveWindowToMonitorRight" }
+        },
+        "ly": {
+          "negative": { "action": { "MoveWindowToWorkspaceUp": { "focus": true } } },
+          "positive": { "action": { "MoveWindowToWorkspaceDown": { "focus": true } } }
+        }
+      }
+    }
+  }
+}
